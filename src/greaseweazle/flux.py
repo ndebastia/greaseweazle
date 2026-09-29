@@ -271,6 +271,10 @@ class Flux:
                 # Fall back to the nominal Amiga/PC 300 RPM (0.2 s/rev) so the
                 # sync-based sector decode can still proceed instead of raising
                 # AttributeError. Pass --fake-index to override explicitly.
+                # (MissFloppy fork, kept GENERAL on purpose: the upstream
+                # AttributeError hits every index-less flux, not just the
+                # bench's PaulaHybridFlux — a silent 300 RPM assumption is
+                # the lesser evil vs a crash; upstreamable as-is.)
                 ticks_per_rev = self.sample_freq * 0.2
         return ticks_per_rev
 
