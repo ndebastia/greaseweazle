@@ -106,9 +106,6 @@ enum {
 #define BUS_SHUGART 2u
 #define GWRP_DATA_FLAG_LAST 0x01u
 #define RT_READ_FLAG_RAW_FLUX 0x01u
-#define RT_READ_FLAG_INDEX_OPTIONAL 0x10u
-#define RT_READ_FLAG_SYNTH_EVENTS_DIAG 0x20u
-#define RT_READ_FLAG_DISABLE_HEAD_REALIGN 0x40u
 
 int gw_usb_realtime_open(gw_usb_rt_ctx *ctx);
 void gw_usb_realtime_close(gw_usb_rt_ctx *ctx);
@@ -154,20 +151,16 @@ static uint8_t env_u8_default(const char *name, uint8_t fallback)
 
 static uint8_t read_flags_default(void)
 {
+    /* Only flags that still exist in the shared opcode contract and that this
+     * bench can legitimately ask for.  The retired 0x10 INDEX_OPTIONAL, 0x20
+     * SYNTH_EVENTS_DIAG and 0x40 DISABLE_HEAD_REALIGN knobs are gone: 0x20 is
+     * DECODE_IMMEDIATE today, so the old SYNTH_EVENTS_DIAG switch silently
+     * requested a completely different read mode. */
     uint8_t flags = env_u8_default("GW_RT_READ_FLAGS",
                                    env_u8_default("MFC_GW_RT_READ_FLAGS", 0u));
 
     if (env_truthy("GW_RT_RAW_FLUX", 0))
         flags = (uint8_t)(flags | RT_READ_FLAG_RAW_FLUX);
-    if (env_truthy("GW_RT_FORCE_SYNTH_EVENTS",
-                   env_truthy("MFC_GW_RT_FORCE_SYNTH_EVENTS", 0)))
-        flags = (uint8_t)(flags | RT_READ_FLAG_SYNTH_EVENTS_DIAG);
-    if (!env_truthy("GW_RT_INDEX_STRICT",
-                    env_truthy("MFC_GW_RT_INDEX_STRICT", 0)))
-        flags = (uint8_t)(flags | RT_READ_FLAG_INDEX_OPTIONAL);
-    if (env_truthy("GW_RT_DISABLE_HEAD_REALIGN",
-                   env_truthy("MFC_GW_RT_DISABLE_HEAD_REALIGN", 0)))
-        flags = (uint8_t)(flags | RT_READ_FLAG_DISABLE_HEAD_REALIGN);
 
     return flags;
 }
